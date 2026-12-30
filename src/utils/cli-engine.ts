@@ -56,6 +56,7 @@ export interface CliParsedCommand {
     | 'status'
     | 'history'
     | 'lang'
+    | 'loading'
     | 'unknown';
   query: string;
   flags: {
@@ -132,6 +133,8 @@ export function parseCliCommand(rawCommand: string): CliParsedCommand {
     command = 'history';
   } else if (primary === 'lang') {
     command = 'lang';
+  } else if (['loading', 'boot', 'binary'].includes(primary)) {
+    command = 'loading';
   } else {
     // If user types prompt directly in any language of the world without typing 'forge'
     command = 'forge';
@@ -292,7 +295,7 @@ ${prompt.tuningTips.map(t => `- ${t}`).join('\n')}
 export const GLOBAL_PRESETS = [
   {
     lang: 'English',
-    flag: '🇺🇸',
+    flag: 'EN',
     label: 'Senior Full-Stack Code Reviewer',
     description: 'Zero-tolerance code reviewer specialized in memory leaks, race conditions, OWASP Top 10 security, and TypeScript architecture',
     model: 'claude-3-7-sonnet' as const,
@@ -300,7 +303,7 @@ export const GLOBAL_PRESETS = [
   },
   {
     lang: 'Italiano',
-    flag: '🇮🇹',
+    flag: 'IT',
     label: 'Financial Statements & Cash Flow Auditor',
     description: 'Analisi meticolosa bilanci civilistici e rendiconti finanziari con indici di liquidità e alert su flussi di cassa',
     model: 'claude-3-7-sonnet' as const,
@@ -308,7 +311,7 @@ export const GLOBAL_PRESETS = [
   },
   {
     lang: 'Español',
-    flag: '🇪🇸',
+    flag: 'ES',
     label: 'High-Conversion Copywriting Agent',
     description: 'Generador de páginas de aterrizaje con framework PAS (Problema-Agitación-Solución), storytelling persuasivo y micro-copys de checkout',
     model: 'gemini-2.5-pro' as const,
@@ -316,7 +319,7 @@ export const GLOBAL_PRESETS = [
   },
   {
     lang: '日本語',
-    flag: '🇯🇵',
+    flag: 'JP',
     label: 'Flux / Midjourney Architectural Photography',
     description: '東京のミニマリスト近代建築、8K、ハッセルブラッドH6D-100c撮影、ゴールデンアワーの光と陰影の超精密指定',
     model: 'flux-midjourney' as const,
@@ -324,7 +327,7 @@ export const GLOBAL_PRESETS = [
   },
   {
     lang: 'Français',
-    flag: '🇫🇷',
+    flag: 'FR',
     label: 'Academic Research & Thesis Synthesizer',
     description: 'Extraction rigoureuse de méthodologie académique, validation d’hypothèses statistiques et méta-analyse comparative sans extrapolation',
     model: 'deepseek-r1' as const,
@@ -332,7 +335,7 @@ export const GLOBAL_PRESETS = [
   },
   {
     lang: 'Deutsch',
-    flag: '🇩🇪',
+    flag: 'DE',
     label: 'GDPR / DSGVO Cloud Compliance Auditor',
     description: 'Militärisch präziser DSGVO-Compliance-Prüfer für Cloud-Infrastrukturen, Auftragsverarbeitungsverträge (AVV) und Löschkonzepte',
     model: 'gemini-2.5-pro' as const,
@@ -340,7 +343,7 @@ export const GLOBAL_PRESETS = [
   },
   {
     lang: 'العربية',
-    flag: '🇦🇪',
+    flag: 'AR',
     label: 'Financial Risk & Portfolio Strategist',
     description: 'نموذج تحليلي دقيق لتقييم تقلبات الأسهم وصناديق الاستثمار مع قياس مؤشر شارب ونقاط الدعم والمقاومة',
     model: 'gpt-4o-o1' as const,

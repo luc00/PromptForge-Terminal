@@ -38,8 +38,9 @@ import {
   isSoundEnabled,
 } from '../utils/audio';
 import { DecompileAssetModal } from './DecompileAssetModal';
+import { BinaryLoadingScreen } from './BinaryLoadingScreen';
 
-type TerminalTheme = 'matrix' | 'amber' | 'cyan' | 'mono';
+type TerminalTheme = 'mono' | 'high' | 'soft';
 
 interface TerminalEntry {
   id: string;
@@ -50,7 +51,7 @@ interface TerminalEntry {
 }
 
 export const TerminalView: React.FC = () => {
-  const [theme, setTheme] = useState<TerminalTheme>('matrix');
+  const [theme, setTheme] = useState<TerminalTheme>('mono');
   const [scanlines, setScanlines] = useState(true);
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const [commandInput, setCommandInput] = useState('');
@@ -59,6 +60,11 @@ export const TerminalView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isDecompilerOpen, setIsDecompilerOpen] = useState(false);
+  const [showBootScreen, setShowBootScreen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !new URLSearchParams(window.location.search).has('autostart');
+  });
+  const [showLoopLoading, setShowLoopLoading] = useState(false);
 
   const [options, setOptions] = useState<PromptOptions>({
     input: '',
@@ -203,6 +209,7 @@ Type what you want to engineer in ANY WORLD LANGUAGE, or use CLI commands:
 - 'model <name>'  : switch target model (claude | gpt | gemini | deepseek | flux | universal)
 - 'copy'          : copy active prompt to clipboard
 - 'presets'       : display multilingual preset table
+- 'loading'       : launch full-screen 3D binary loading screen (ESC to exit)
 - 'help'          : command manual & CLI options reference
 ================================================================================`,
     },
@@ -336,7 +343,7 @@ ${data.output}
 │  CONTROL COMMANDS:                                                                    │
 │    model <claude|gpt|gemini|deepseek|flux|universal> : Switch target AI model         │
 │    style <architect|cot|code|agent|art|few-shot>     : Switch prompt architecture     │
-│    theme <matrix|amber|cyan|mono>                    : Switch CRT phosphor theme      │
+│    theme <mono|high|soft>                            : Switch B&W contrast mode       │
 │    reverse [image/3d/ui URL]                         : Decompile asset into prompt    │
 │    vars <on|off>                                     : Toggle {{variables}} injection │
 │    guardrails <on|off>                               : Toggle zero-hallucination rules│
@@ -344,6 +351,7 @@ ${data.output}
 │    copy                                              : Copy active prompt to clipboard│
 │    export <md|json|xml|cli>                          : Export prompt in chosen format │
 │    presets                                           : List global multilingual presets│
+│    loading | boot | binary                           : Open 3D binary loading screen  │
 │    clear                                             : Clear terminal screen          │
 │                                                                                       │
 │  SUPPORTED WORLD LANGUAGES:                                                           │
@@ -351,6 +359,16 @@ ${data.output}
 │    Japanese, Arabic, German, French, Chinese, Russian, Portuguese, etc., applying     │
 │    model-specific 0.01mm prompt engineering standards.                                │
 └───────────────────────────────────────────────────────────────────────────────────────┘`,
+      });
+      return;
+    }
+
+    // 2.2 LOADING / BOOT BINARY SCREEN COMMAND
+    if (parsed.command === 'loading') {
+      setShowLoopLoading(true);
+      addEntry({
+        type: 'log',
+        text: `[*] LAUNCHING 3D MONOCHROME BINARY STREAM (click or press ESC to return)...`,
       });
       return;
     }
@@ -442,11 +460,11 @@ ${data.output}
     // 6. THEME COMMAND
     if (parsed.command === 'theme') {
       const targetTheme = parsed.query.toLowerCase();
-      if (['matrix', 'amber', 'cyan', 'mono'].includes(targetTheme)) {
+      if (['mono', 'high', 'soft'].includes(targetTheme)) {
         setTheme(targetTheme as TerminalTheme);
-        addEntry({ type: 'log', text: `[✓] Phosphor color theme set to: ${targetTheme.toUpperCase()}` });
+        addEntry({ type: 'log', text: `[✓] Monochrome contrast theme set to: ${targetTheme.toUpperCase()}` });
       } else {
-        addEntry({ type: 'log', text: `[!] Available themes: matrix | amber | cyan | mono` });
+        addEntry({ type: 'log', text: `[!] Available themes: mono | high | soft` });
       }
       return;
     }
@@ -599,48 +617,42 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
     }
   };
 
-  // Theme accents mapping
+  // Pure monochrome theme accents mapping
   const themeTextAccent =
-    theme === 'matrix'
-      ? 'text-emerald-400'
-      : theme === 'amber'
-      ? 'text-amber-400'
-      : theme === 'cyan'
-      ? 'text-cyan-400'
+    theme === 'high'
+      ? 'text-white'
+      : theme === 'soft'
+      ? 'text-zinc-300'
       : 'text-zinc-100';
 
   const themeBorderAccent =
-    theme === 'matrix'
-      ? 'border-emerald-500/50'
-      : theme === 'amber'
-      ? 'border-amber-500/50'
-      : theme === 'cyan'
-      ? 'border-cyan-500/50'
-      : 'border-zinc-500/50';
+    theme === 'high'
+      ? 'border-white/80'
+      : theme === 'soft'
+      ? 'border-zinc-500/60'
+      : 'border-white/50';
 
   const themeBgAccent =
-    theme === 'matrix'
-      ? 'bg-emerald-500'
-      : theme === 'amber'
-      ? 'bg-amber-500'
-      : theme === 'cyan'
-      ? 'bg-cyan-500'
-      : 'bg-zinc-200';
+    theme === 'high'
+      ? 'bg-white'
+      : theme === 'soft'
+      ? 'bg-zinc-300'
+      : 'bg-zinc-100';
 
   return (
     <div
-      className={`h-screen max-h-screen bg-[#05070a] text-zinc-200 font-mono flex flex-col relative select-text overflow-hidden ${
+      className={`h-screen max-h-screen bg-[#000000] text-zinc-200 font-mono flex flex-col relative select-text overflow-hidden ${
         scanlines ? 'scanlines' : ''
       } theme-${theme}`}
     >
       {/* 1. RETRO/UNIX TERMINAL TITLEBAR */}
-      <header className="shrink-0 bg-[#0b0f17] border-b border-zinc-800/90 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 select-none z-10">
+      <header className="shrink-0 bg-[#0a0a0a] border-b border-zinc-800/90 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 select-none z-10">
         <div className="flex items-center gap-3">
-          {/* Authentic window dots */}
+          {/* Monochrome window dots */}
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-3 h-3 rounded-full bg-[#ff5f56] inline-block border border-[#e0443e]" />
-            <span className="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block border border-[#dea123]" />
-            <span className="w-3 h-3 rounded-full bg-[#27c93f] inline-block border border-[#1aab29]" />
+            <span className="w-3 h-3 rounded-full bg-white inline-block border border-white" />
+            <span className="w-3 h-3 rounded-full bg-zinc-400 inline-block border border-zinc-400" />
+            <span className="w-3 h-3 rounded-full bg-zinc-700 inline-block border border-zinc-600" />
           </div>
 
           <div className="h-3.5 w-px bg-zinc-800" />
@@ -673,9 +685,9 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
             <button
               onClick={() => {
                 playTerminalBlip();
-                setTheme(t => (t === 'matrix' ? 'amber' : t === 'amber' ? 'cyan' : t === 'cyan' ? 'mono' : 'matrix'));
+                setTheme(t => (t === 'mono' ? 'high' : t === 'high' ? 'soft' : 'mono'));
               }}
-              title="Cycle CRT Phosphor Theme (Matrix / Amber / Cyan / Mono)"
+              title="Cycle Monochrome Contrast Mode (Mono / High / Soft)"
               className="px-2 py-0.5 rounded border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 text-zinc-300 text-[10px] uppercase font-bold"
             >
               F7: {theme}
@@ -710,7 +722,7 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
       </header>
 
       {/* 2. TMUX / FUNCTION KEYS INTERACTIVE TOP RIBBON */}
-      <nav aria-label="Terminal Function Keys" className="shrink-0 bg-[#080c14] border-b border-zinc-800/80 px-3 py-1.5 flex flex-wrap items-center justify-between text-[11px] gap-2 select-none z-10">
+      <nav aria-label="Terminal Function Keys" className="shrink-0 bg-[#080808] border-b border-zinc-800/80 px-3 py-1.5 flex flex-wrap items-center justify-between text-[11px] gap-2 select-none z-10">
         {/* Quick Function Keys */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button
@@ -827,7 +839,7 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
             return (
               <div
                 key={entry.id}
-                className="p-3 bg-[#080c14] border border-zinc-800/80 rounded whitespace-pre font-mono text-zinc-300 overflow-x-auto text-[11px] leading-snug"
+                className="p-3 bg-[#080808] border border-zinc-800/80 rounded whitespace-pre font-mono text-zinc-300 overflow-x-auto text-[11px] leading-snug"
               >
                 {entry.text}
               </div>
@@ -846,7 +858,7 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
             return (
               <div
                 key={entry.id}
-                className="p-3 bg-[#070b12] border border-cyan-800/60 rounded text-cyan-300 font-mono text-xs whitespace-pre-wrap leading-relaxed shadow-lg"
+                className="p-3 bg-[#080808] border border-zinc-600 rounded text-zinc-100 font-mono text-xs whitespace-pre-wrap leading-relaxed shadow-lg"
               >
                 {entry.text}
               </div>
@@ -861,24 +873,24 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
             return (
               <div
                 key={entry.id}
-                className="border border-zinc-800 rounded bg-[#070a10] shadow-2xl overflow-hidden my-3 animate-in fade-in duration-200"
+                className="border border-zinc-800 rounded bg-[#080808] shadow-2xl overflow-hidden my-3 animate-in fade-in duration-200"
               >
                 {/* Prompt Header */}
-                <div className="bg-[#0b101a] border-b border-zinc-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="bg-[#0d0d0d] border-b border-zinc-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`font-bold ${themeTextAccent}`}>{p.title}</span>
                     <span className="text-zinc-600">/</span>
                     <span className="text-zinc-400">{p.detectedDomain}</span>
                     <span className="text-zinc-600">/</span>
-                    <span className="text-cyan-400">{p.detectedLanguage}</span>
+                    <span className="text-zinc-200">{p.detectedLanguage}</span>
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px]">
                     <span className="text-zinc-500">PRECISION:</span>
-                    <span className="text-amber-400 font-bold">{p.metrics.precisionRating}</span>
+                    <span className="text-white font-bold">{p.metrics.precisionRating}</span>
                     <span className="text-zinc-600">|</span>
                     <span className="text-zinc-500">TOKENS:</span>
-                    <span className="text-emerald-400 font-bold">~{p.metrics.tokenCount}</span>
+                    <span className="text-zinc-200 font-bold">~{p.metrics.tokenCount}</span>
                     <span className="text-zinc-600">|</span>
                     <span className="text-zinc-500">MODEL:</span>
                     <span className="text-zinc-300 font-semibold">{p.targetModel}</span>
@@ -886,25 +898,25 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
                 </div>
 
                 {/* Prompt Code Body with line numbers */}
-                <div className="p-3 bg-[#04060a] max-h-[420px] overflow-y-auto text-xs leading-relaxed text-zinc-300">
+                <div className="p-3 bg-[#050505] max-h-[420px] overflow-y-auto text-xs leading-relaxed text-zinc-300">
                   {lines.map((line, idx) => {
                     const isXmlTag = line.trim().startsWith('<') && line.trim().endsWith('>');
                     const isHeader = line.trim().startsWith('#');
                     const hasVar = line.includes('{{') && line.includes('}}');
 
                     return (
-                      <div key={idx} className="flex items-start hover:bg-zinc-900/30 px-1 rounded">
+                      <div key={idx} className="flex items-start hover:bg-zinc-900/50 px-1 rounded">
                         <span className="w-9 select-none text-right pr-3 text-zinc-600 text-[11px]">
                           {idx + 1}
                         </span>
                         <span
                           className={`flex-1 whitespace-pre-wrap break-words ${
                             isXmlTag
-                              ? 'text-cyan-400 font-semibold'
+                              ? 'text-white font-semibold'
                               : isHeader
                               ? `${themeTextAccent} font-bold`
                               : hasVar
-                              ? 'text-amber-300'
+                              ? 'text-zinc-100 underline decoration-zinc-500/70 underline-offset-2'
                               : 'text-zinc-300'
                           }`}
                         >
@@ -917,10 +929,10 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
 
                 {/* Prompt Metadata: Guardrails & Variables */}
                 {(p.negativeConstraints.length > 0 || p.variables.length > 0) && (
-                  <div className="border-t border-zinc-900 bg-[#080d16] p-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+                  <div className="border-t border-zinc-900 bg-[#0a0a0a] p-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
                     {p.negativeConstraints.length > 0 && (
                       <div className="space-y-1">
-                        <div className="text-red-400 font-bold flex items-center gap-1">
+                        <div className="text-zinc-100 font-bold flex items-center gap-1">
                           <ShieldAlert className="w-3.5 h-3.5" />
                           <span>ZERO-HALLUCINATION GUARDRAILS:</span>
                         </div>
@@ -934,14 +946,14 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
 
                     {p.variables.length > 0 && (
                       <div className="space-y-1">
-                        <div className="text-amber-400 font-bold flex items-center gap-1">
+                        <div className="text-zinc-200 font-bold flex items-center gap-1">
                           <Sliders className="w-3.5 h-3.5" />
                           <span>DYNAMIC VARIABLES ({p.variables.length}):</span>
                         </div>
                         <div className="text-zinc-400 space-y-0.5">
                           {p.variables.map((v, i) => (
                             <div key={i}>
-                              <code className="text-amber-300">{`{{${v.name}}}`}</code>: {v.description}
+                              <code className="text-white">{`{{${v.name}}}`}</code>: {v.description}
                             </div>
                           ))}
                         </div>
@@ -951,20 +963,20 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
                 )}
 
                 {/* Interactive Action Bar on Prompt Box */}
-                <div className="bg-[#090e18] border-t border-zinc-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="bg-[#0a0a0a] border-t border-zinc-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleCopyPrompt(p)}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded border transition-colors ${
                         copiedId === p.id
-                          ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                          ? 'bg-white border-white text-black'
                           : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-200'
                       }`}
                     >
                       {copiedId === p.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="font-bold text-emerald-400">COPIED!</span>
+                          <Check className="w-3.5 h-3.5 text-black" />
+                          <span className="font-bold text-black">COPIED!</span>
                         </>
                       ) : (
                         <>
@@ -976,9 +988,9 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
 
                     <button
                       onClick={() => runTestPrompt(p)}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-900/80 transition-colors font-semibold"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded bg-white border border-white text-black hover:bg-zinc-200 transition-colors font-bold"
                     >
-                      <Play className="w-3.5 h-3.5 fill-emerald-400" />
+                      <Play className="w-3.5 h-3.5 fill-black" />
                       <span>TEST IN CLI</span>
                     </button>
                   </div>
@@ -1014,19 +1026,16 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
           return null;
         })}
 
-        {/* Loading Indicator inside buffer */}
+        {/* Loading Indicator inside buffer (binary only, no progress bar) */}
         {isLoading && (
-          <div className="flex items-center gap-2 py-2 text-xs">
-            <span className={`animate-spin inline-block w-3.5 h-3.5 border-2 border-t-transparent ${themeBorderAccent} rounded-full`} />
-            <span className={`${themeTextAccent} font-semibold animate-pulse`}>
-              SYNTHESIZING MILLIMETRIC AI PROMPT...
-            </span>
+          <div className="flex items-center gap-2 py-2 text-xs text-zinc-200 font-mono tabular-nums tracking-widest">
+            <span>01001101 01010101 01011010 00101110</span>
           </div>
         )}
       </main>
 
       {/* 4. REAL TERMINAL INTERACTIVE COMMAND LINE (FIXED AT BOTTOM) */}
-      <footer className="shrink-0 bg-[#070b13] border-t border-zinc-800 p-3 sm:px-5 select-none z-10">
+      <footer className="shrink-0 bg-[#080808] border-t border-zinc-800 p-3 sm:px-5 select-none z-10">
         <form
           onSubmit={e => {
             e.preventDefault();
@@ -1047,7 +1056,7 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
               title="Decompile Image, Photo, UI/UX Template, or 3D/2D model into prompt"
               className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white text-[10px] transition-colors"
             >
-              <Paperclip className="w-3 h-3 text-emerald-400" />
+              <Paperclip className="w-3 h-3 text-white" />
               <span className="hidden sm:inline font-semibold">ASSET/URL</span>
             </button>
           </div>
@@ -1132,6 +1141,16 @@ Type e.g. 'preset 1' or click any preset chip above the command line.`,
         themeAccent={themeTextAccent}
         themeBorder={themeBorderAccent}
         themeBg={themeBgAccent}
+      />
+
+      {/* 6. FULL-SCREEN MONOCHROME 3D BINARY LOADING SCREEN */}
+      <BinaryLoadingScreen
+        isOpen={showBootScreen || showLoopLoading}
+        autoDismissMs={showBootScreen && !showLoopLoading ? 6800 : undefined}
+        onComplete={() => {
+          setShowBootScreen(false);
+          setShowLoopLoading(false);
+        }}
       />
     </div>
   );

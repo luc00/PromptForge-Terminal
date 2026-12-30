@@ -56,6 +56,10 @@ test('parseCliCommand handles utility commands like clear, help, test, export, c
   const bareUrlResult = parseCliCommand('https://images.unsplash.com/photo-1551288049.jpg');
   assert.equal(bareUrlResult.command, 'reverse');
   assert.equal(bareUrlResult.query, 'https://images.unsplash.com/photo-1551288049.jpg');
+
+  assert.equal(parseCliCommand('loading').command, 'loading');
+  assert.equal(parseCliCommand('boot').command, 'loading');
+  assert.equal(parseCliCommand('binary').command, 'loading');
 });
 
 test('estimatePromptTokens estimates tokens for Latin and multilingual scripts', () => {

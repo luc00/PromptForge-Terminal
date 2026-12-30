@@ -160,9 +160,9 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-[#080c14] border border-zinc-700 w-full max-w-3xl rounded shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-zinc-200 font-mono text-xs">
+      <div className="bg-[#080808] border border-zinc-700 w-full max-w-3xl rounded shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-zinc-200 font-mono text-xs">
         {/* Titlebar */}
-        <div className="bg-[#0d121c] border-b border-zinc-800 px-4 py-2.5 flex items-center justify-between select-none">
+        <div className="bg-[#111111] border-b border-zinc-800 px-4 py-2.5 flex items-center justify-between select-none">
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full ${themeBg} inline-block`} />
             <span className="font-bold text-zinc-100 tracking-wide text-xs">
@@ -184,7 +184,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
           {/* Quick Demo Previews */}
           <div>
             <div className="text-[11px] text-zinc-400 font-bold mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <Sparkles className="w-3.5 h-3.5 text-zinc-200" />
               <span>TEST WITH 1-CLICK DEMO ASSETS (UI/UX, 3D, 2D, PHOTOMETRY):</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -203,7 +203,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
                   <div className="text-[11px] text-zinc-200 font-bold line-clamp-2">
                     {demo.label}
                   </div>
-                  <div className="text-[10px] text-emerald-400 font-mono mt-1">
+                  <div className="text-[10px] text-zinc-300 font-mono mt-1">
                     → {demo.targetModel.split('-')[0].toUpperCase()}
                   </div>
                 </button>
@@ -221,7 +221,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
               }}
               className={`pb-2 flex items-center gap-1.5 font-bold text-xs border-b-2 transition-colors ${
                 activeTab === 'url'
-                  ? `${themeAccent} border-emerald-500`
+                  ? 'text-white border-white'
                   : 'text-zinc-500 border-transparent hover:text-zinc-300'
               }`}
             >
@@ -237,7 +237,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
               }}
               className={`pb-2 flex items-center gap-1.5 font-bold text-xs border-b-2 transition-colors ${
                 activeTab === 'upload'
-                  ? `${themeAccent} border-emerald-500`
+                  ? 'text-white border-white'
                   : 'text-zinc-500 border-transparent hover:text-zinc-300'
               }`}
             >
@@ -323,7 +323,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
                   alt="Asset Preview"
                   loading="lazy"
                   crossOrigin="anonymous"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover grayscale contrast-125"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';
                   }}
@@ -336,7 +336,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
                 <div className="text-zinc-500 text-[10px] truncate font-mono">
                   {urlInput ? urlInput : 'Local binary image data loaded in memory'}
                 </div>
-                <div className="text-emerald-400 text-[10px] mt-1 flex items-center gap-1 font-semibold">
+                <div className="text-zinc-200 text-[10px] mt-1 flex items-center gap-1 font-semibold">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>Ready for Multimodal Computer Vision Analysis</span>
                 </div>
@@ -378,7 +378,7 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
                           : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <Icon className="w-3.5 h-3.5 text-white shrink-0" />
                       <span>{item.label}</span>
                     </button>
                   );
@@ -434,15 +434,15 @@ export const DecompileAssetModal: React.FC<DecompileAssetModalProps> = ({
 
           {/* Error Message if any */}
           {errorMsg && (
-            <div className="p-2.5 bg-red-950/80 border border-red-800/80 rounded text-red-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <div className="p-2.5 bg-zinc-900 border border-zinc-500 rounded text-zinc-100 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-white" />
               <span>{errorMsg}</span>
             </div>
           )}
         </div>
 
         {/* Modal Footer */}
-        <div className="bg-[#0b0f17] border-t border-zinc-800 px-4 py-3 flex items-center justify-between select-none">
+        <div className="bg-[#0a0a0a] border-t border-zinc-800 px-4 py-3 flex items-center justify-between select-none">
           <div className="text-[11px] text-zinc-500">
             Press <kbd className="bg-zinc-800 text-zinc-300 px-1 py-0.5 rounded">ESC</kbd> to cancel
           </div>

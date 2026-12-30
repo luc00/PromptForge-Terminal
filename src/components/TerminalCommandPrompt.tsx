@@ -76,7 +76,7 @@ export const TerminalCommandPrompt: React.FC<TerminalCommandPromptProps> = ({
       {/* Global Language Quick-Launch Bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-zinc-400 select-none no-scrollbar">
         <div className="flex items-center gap-1 text-[11px] text-zinc-500 shrink-0">
-          <Globe2 className="w-3.5 h-3.5 text-emerald-400" />
+          <Globe2 className="w-3.5 h-3.5 text-white" />
           <span>GLOBAL PRESETS:</span>
         </div>
 
@@ -87,7 +87,7 @@ export const TerminalCommandPrompt: React.FC<TerminalCommandPromptProps> = ({
               type="button"
               disabled={isLoading}
               onClick={() => handleSelectPreset(preset)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800/80 hover:border-emerald-500/40 text-zinc-300 hover:text-emerald-300 transition-colors shrink-0 cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800/80 hover:border-white/50 text-zinc-300 hover:text-white transition-colors shrink-0 cursor-pointer"
             >
               <span>{preset.flag}</span>
               <span className="font-medium">{preset.lang}</span>
@@ -100,13 +100,13 @@ export const TerminalCommandPrompt: React.FC<TerminalCommandPromptProps> = ({
       {/* Main Terminal Command Input Form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-[#07090e] border border-zinc-800/90 rounded-lg p-3 sm:p-4 shadow-xl focus-within:border-emerald-500/70 focus-within:ring-1 focus-within:ring-emerald-500/20 transition-all"
+        className="bg-[#050505] border border-zinc-800/90 rounded-lg p-3 sm:p-4 shadow-xl focus-within:border-white/70 focus-within:ring-1 focus-within:ring-white/20 transition-all"
       >
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           {/* CLI Prompt Symbol */}
-          <div className="flex items-center gap-2 text-emerald-400 font-bold shrink-0 select-none">
+          <div className="flex items-center gap-2 text-white font-bold shrink-0 select-none">
             <span className="text-zinc-500 hidden sm:inline">user@promptforge:~$</span>
-            <span className="text-emerald-400 font-bold text-sm">$</span>
+            <span className="text-white font-bold text-sm">$</span>
           </div>
 
           {/* Interactive Text Input */}
@@ -138,7 +138,7 @@ export const TerminalCommandPrompt: React.FC<TerminalCommandPromptProps> = ({
             <button
               type="submit"
               disabled={isLoading || !command.trim()}
-              className="flex items-center gap-2 px-4 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)] disabled:opacity-40 disabled:shadow-none cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 rounded bg-white hover:bg-zinc-200 text-black font-bold text-xs transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)] disabled:opacity-40 disabled:shadow-none cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -172,9 +172,9 @@ export const TerminalCommandPrompt: React.FC<TerminalCommandPromptProps> = ({
 
           <div className="flex items-center gap-1 text-zinc-400">
             <span>Input: </span>
-            <span className="text-emerald-400 font-semibold">Tutte le lingue del mondo</span>
+            <span className="text-white font-semibold">All world languages</span>
             <span>· Output: </span>
-            <span className="text-amber-300 font-semibold">Millimetric Precision</span>
+            <span className="text-zinc-200 font-semibold">Millimetric Precision</span>
           </div>
         </div>
       </form>

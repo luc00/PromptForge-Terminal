@@ -65,9 +65,9 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
         {/* Terminal Header */}
         <div className="bg-zinc-900 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-emerald-400" />
+            <Terminal className="w-4 h-4 text-white" />
             <span className="font-bold text-zinc-100">
-              DRY_RUN_SANDBOX<span className="text-emerald-400">::</span>{prompt.title}
+              DRY_RUN_SANDBOX<span className="text-zinc-400">::</span>{prompt.title}
             </span>
           </div>
 
@@ -88,7 +88,7 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
           {/* Active Prompt Info */}
           <div className="bg-zinc-900/60 border border-zinc-800/80 rounded p-3 text-zinc-300 space-y-1">
             <div className="text-zinc-400 text-[11px]">ACTIVE SYSTEM CONTRACT:</div>
-            <div className="text-emerald-300 font-semibold line-clamp-2">
+            <div className="text-zinc-100 font-semibold line-clamp-2">
               {prompt.systemInstruction.slice(0, 180)}...
             </div>
           </div>
@@ -104,7 +104,7 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
               onChange={e => setTestInput(e.target.value)}
               placeholder="e.g. Paste a real balance sheet, sample code with a bug, or an essay to test prompt compliance..."
               rows={3}
-              className="w-full bg-[#07090e] border border-zinc-800 rounded p-2.5 text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 font-mono text-xs resize-none"
+              className="w-full bg-[#050505] border border-zinc-800 rounded p-2.5 text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white font-mono text-xs resize-none"
             />
 
             <div className="flex justify-end gap-2">
@@ -123,7 +123,7 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
               <button
                 type="submit"
                 disabled={isRunning}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-black font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded bg-white hover:bg-zinc-200 text-black font-bold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isRunning ? (
                   <>
@@ -142,8 +142,8 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
 
           {/* Test Output Monitor */}
           {error && (
-            <div className="p-3 bg-red-950/40 border border-red-500/50 rounded text-red-300 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div className="p-3 bg-zinc-900 border border-white/50 rounded text-zinc-100 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-white shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">EXECUTION_ERROR: </span>
                 <span>{error}</span>
@@ -154,8 +154,8 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
           {output && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[11px] text-zinc-400 border-b border-zinc-800 pb-1">
-                <div className="flex items-center gap-1 text-emerald-400 font-semibold">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center gap-1 text-white font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                   <span>SIMULATED MODEL OUTPUT</span>
                 </div>
                 {duration && (
@@ -163,7 +163,7 @@ export const DryRunTerminalModal: React.FC<DryRunTerminalModalProps> = ({
                 )}
               </div>
 
-              <div className="p-3 bg-[#07090e] border border-zinc-800/80 rounded max-h-[300px] overflow-y-auto whitespace-pre-wrap font-mono text-zinc-300 leading-relaxed">
+              <div className="p-3 bg-[#050505] border border-zinc-800/80 rounded max-h-[300px] overflow-y-auto whitespace-pre-wrap font-mono text-zinc-300 leading-relaxed">
                 {output}
               </div>
             </div>

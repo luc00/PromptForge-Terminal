@@ -27,17 +27,17 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
         {/* Terminal Window dots and Identity */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-white inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-700 inline-block" />
           </div>
 
           <div className="h-4 w-px bg-zinc-800" />
 
           <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-emerald-400" />
+            <Terminal className="w-4 h-4 text-white" />
             <span className="font-bold text-sm tracking-wide text-zinc-100">
-              PROMPT_FORGE<span className="text-emerald-400">::</span>TERMINAL
+              PROMPT_FORGE<span className="text-zinc-400">::</span>TERMINAL
             </span>
             <span className="text-xs text-zinc-500 hidden sm:inline font-mono">v2.4.0</span>
           </div>
@@ -55,10 +55,10 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
             <span
               className={`w-2 h-2 rounded-full ${
                 serverStatus === 'online'
-                  ? 'bg-emerald-400 animate-pulse'
+                  ? 'bg-white animate-pulse'
                   : serverStatus === 'connecting'
-                  ? 'bg-amber-400 animate-pulse'
-                  : 'bg-red-400'
+                  ? 'bg-zinc-400 animate-pulse'
+                  : 'bg-zinc-700 border border-zinc-400'
               }`}
             />
             <span className="text-zinc-300 uppercase">{serverStatus}</span>
@@ -67,7 +67,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
           {promptCount > 0 && (
             <div className="hidden lg:flex items-center gap-1 text-zinc-500">
               <span>SYNTHESIZED:</span>
-              <span className="text-emerald-400 font-semibold">{promptCount}</span>
+              <span className="text-white font-semibold">{promptCount}</span>
             </div>
           )}
 
@@ -81,7 +81,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
               aria-label="Toggle CRT Scanlines"
               title="Toggle CRT Scanline Texture"
               className={`p-1.5 rounded transition-colors ${
-                scanlines ? 'text-emerald-400 bg-emerald-950/40' : 'text-zinc-500 hover:text-zinc-300'
+                scanlines ? 'text-white bg-zinc-800' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
               aria-label={soundOn ? 'Mute terminal audio' : 'Enable terminal audio'}
               title={soundOn ? 'Mute Audio' : 'Enable Audio'}
               className={`p-1.5 rounded transition-colors ${
-                soundOn ? 'text-emerald-400 bg-emerald-950/40' : 'text-zinc-500 hover:text-zinc-300'
+                soundOn ? 'text-white bg-zinc-800' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
               {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -108,7 +108,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
               }}
               aria-label="Open command documentation"
               title="CLI Manual & Documentation"
-              className="p-1.5 rounded text-zinc-400 hover:text-emerald-300 hover:bg-zinc-900 transition-colors"
+              className="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
             >
               <HelpCircle className="w-3.5 h-3.5" />
             </button>

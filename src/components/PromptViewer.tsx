@@ -72,13 +72,13 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
       <div className="bg-zinc-900/90 border-b border-zinc-800/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-emerald-400 font-bold text-sm tracking-wide">
+            <span className="text-white font-bold text-sm tracking-wide">
               {prompt.title}
             </span>
             <span className="text-zinc-600">/</span>
             <span className="text-zinc-400">{prompt.detectedDomain}</span>
             <span className="text-zinc-600">/</span>
-            <span className="text-cyan-400 font-semibold">{prompt.detectedLanguage}</span>
+            <span className="text-zinc-200 font-semibold">{prompt.detectedLanguage}</span>
           </div>
           <p className="text-zinc-400 text-[11px] leading-relaxed max-w-2xl">
             {prompt.summary}
@@ -88,16 +88,16 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
         {/* Precision metrics */}
         <div className="flex items-center gap-3 text-[11px] bg-zinc-950/80 border border-zinc-800/80 px-3 py-1.5 rounded">
           <div className="flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <Zap className="w-3.5 h-3.5 text-white" />
             <span className="text-zinc-500">PRECISION:</span>
-            <span className="text-amber-300 font-bold tracking-wider">
+            <span className="text-white font-bold tracking-wider">
               {prompt.metrics.precisionRating}
             </span>
           </div>
           <span className="text-zinc-700">|</span>
           <div className="flex items-center gap-1 text-zinc-400">
             <span className="text-zinc-500">TOKENS:</span>
-            <span className="text-emerald-400 font-semibold">~{prompt.metrics.tokenCount}</span>
+            <span className="text-zinc-100 font-semibold">~{prompt.metrics.tokenCount}</span>
           </div>
           <span className="text-zinc-700">|</span>
           <div className="flex items-center gap-1 text-zinc-400">
@@ -183,9 +183,9 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
               playTerminalBlip();
               onOpenDryRun();
             }}
-            className="flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-950/60 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-900/60 transition-colors cursor-pointer font-semibold"
+            className="flex items-center gap-1.5 px-3 py-1 rounded bg-white border border-white text-black hover:bg-zinc-200 transition-colors cursor-pointer font-semibold"
           >
-            <Play className="w-3.5 h-3.5 fill-emerald-400" />
+            <Play className="w-3.5 h-3.5 fill-black" />
             <span>TEST PROMPT IN CLI</span>
           </button>
 
@@ -193,12 +193,12 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
           <button
             type="button"
             onClick={() => copyToClipboard(prompt.fullPrompt, 'full')}
-            className="flex items-center gap-1.5 px-3 py-1 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 rounded bg-zinc-900 border border-zinc-600 text-zinc-200 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
           >
             {copiedFormat === 'full' ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400 font-bold">COPIED!</span>
+                <Check className="w-3.5 h-3.5 text-white" />
+                <span className="text-white font-bold">COPIED!</span>
               </>
             ) : (
               <>
@@ -236,7 +236,7 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
       </div>
 
       {/* Code / Prompt Body with Line Numbers */}
-      <div className="max-h-[460px] overflow-y-auto p-4 bg-[#07090e] font-mono text-zinc-300 selection:bg-emerald-800 selection:text-white">
+      <div className="max-h-[460px] overflow-y-auto p-4 bg-[#050505] font-mono text-zinc-300 selection:bg-white selection:text-black">
         <div className="space-y-0.5">
           {lines.map((line, idx) => {
             const isXmlTag = line.trim().startsWith('<') && line.trim().endsWith('>');
@@ -244,19 +244,19 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
             const hasVariable = line.includes('{{') && line.includes('}}');
 
             return (
-              <div key={idx} className="flex items-start hover:bg-zinc-900/40 px-1 py-0.5 rounded group">
+              <div key={idx} className="flex items-start hover:bg-zinc-900/60 px-1 py-0.5 rounded group">
                 <span className="w-10 select-none text-right pr-4 text-zinc-600 group-hover:text-zinc-400 text-[11px]">
                   {idx + 1}
                 </span>
                 <span
                   className={`flex-1 whitespace-pre-wrap break-words leading-relaxed ${
                     isXmlTag
-                      ? 'text-cyan-400 font-semibold'
+                      ? 'text-white font-semibold'
                       : isHeading
-                      ? 'text-emerald-400 font-bold'
+                      ? 'text-white font-bold underline decoration-zinc-600 underline-offset-4'
                       : hasVariable
-                      ? 'text-amber-200'
-                      : 'text-zinc-300'
+                      ? 'text-zinc-100 font-medium'
+                      : 'text-zinc-400'
                   }`}
                 >
                   {line || ' '}
@@ -273,8 +273,8 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
           {/* Negative Guardrails */}
           {prompt.negativeConstraints.length > 0 && (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-red-400 font-semibold text-[11px]">
-                <ShieldCheck className="w-3.5 h-3.5 text-red-400" />
+              <div className="flex items-center gap-1.5 text-zinc-200 font-semibold text-[11px]">
+                <ShieldCheck className="w-3.5 h-3.5 text-white" />
                 <span>ZERO-HALLUCINATION GUARDRAILS:</span>
               </div>
               <ul className="space-y-1 text-[11px] text-zinc-400 pl-4 list-disc">
@@ -288,8 +288,8 @@ export const PromptViewer: React.FC<PromptViewerProps> = ({ prompt, onOpenDryRun
           {/* Model Tuning Recommendations */}
           {prompt.tuningTips.length > 0 && (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-amber-400 font-semibold text-[11px]">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <div className="flex items-center gap-1.5 text-zinc-200 font-semibold text-[11px]">
+                <Sparkles className="w-3.5 h-3.5 text-white" />
                 <span>PERFORMANCE TUNING TIPS:</span>
               </div>
               <ul className="space-y-1 text-[11px] text-zinc-400 pl-4 list-disc">
